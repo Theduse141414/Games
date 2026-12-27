@@ -235,8 +235,8 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    @SuppressWarnings("deprecation")
-    public void onBackPressed() { back(); }   // nur bis Android 12
+    @SuppressWarnings({"deprecation", "GestureBackNavigation"})   // ab Android 13 übernimmt der Callback aus onCreate
+    public void onBackPressed() { back(); }
 
     // ---------- Von anderen Apps geteilt ----------
 
