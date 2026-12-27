@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Behalt</string>
+    <string name="share_label">Zu Karteikarten machen</string>
+    <string name="reminder">Tägliche Erinnerung</string>
+    <plurals name="due">
+        <item quantity="one">Eine Karte wartet auf dich</item>
+        <item quantity="other">Etwa %d Karten warten auf dich</item>
+    </plurals>
+    <string name="due_text">Ein paar Minuten reichen, dann bleibt alles hängen.</string>
+    <string name="webview_title">Bitte aktualisieren</string>
+    <string name="webview_text">„Android System WebView“ auf diesem Handy ist zu alt, dadurch sieht Behalt falsch aus. Das Update ist kostenlos im Play Store.</string>
+    <string name="webview_update">Zum Play Store</string>
+    <string name="later">Später</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Google-Sicherung bis Android 11: Lernstand (IndexedDB der WebView) und Erinnerung -->
+<full-backup-content>
+    <include domain="root" path="app_webview" />
+    <include domain="sharedpref" path="erinnerung.xml" />
+</full-backup-content>

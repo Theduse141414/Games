@@ -1,7 +1,7 @@
 /* Start, Navigation und alle Knöpfe (data-a="…") */
 (function (root) {
   "use strict";
-  const { FSRS, Model, UI, Views, Study, Editor, Store, AI, LIBRARY } = root;
+  const { FSRS, Model, UI, Views, Study, Editor, Store, AI, LIBRARY, Native } = root;
   const { $, $$, icon } = UI;
   const NAV = [["heute", "stapel", "Heute"], ["entdecken", "kompass", "Entdecken"], ["statistik", "balken", "Statistik"], ["mehr", "mehr", "Mehr"]];
 
@@ -59,7 +59,7 @@
         ["plus", "Karte hinzufügen", () => Editor.card(d.id)],
         ["rein", "Karten importieren", () => Editor.importer(d.id)],
         ["stern", "Karten mit KI erstellen", () => Editor.ai(d.id)],
-        ["raus", "Stapel teilen (Datei)", () => share(d, false)],
+        ["raus", Native ? "Stapel teilen" : "Stapel teilen (Datei)", () => share(d, false)],
         ["raus", "Stapel teilen (Text kopieren)", () => share(d, true)],
         ["korb", "Stapel löschen", async () => {
           const n = Model.notes(d.id).length;
@@ -91,7 +91,8 @@
     const j = Model.exportDeck(d), text = JSON.stringify(j, null, asText ? 0 : 1);
     if (!j.karten.length) return UI.toast("Dieser Stapel hat keine Karten zum Teilen.");
     if (asText) return UI.copy(text, "Kopiert. Zum Übernehmen in Behalt unter „Importieren“ einfügen.");
-    UI.save(d.name.replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "").toLowerCase() + ".json", text);
+    const file = (d.name.replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "").toLowerCase() || "stapel") + ".json";
+    Native ? Native.shareFile(file, text) : UI.save(file, text);
   }
   document.addEventListener("click", (e) => {
     const el = e.target.closest("[data-a]");
@@ -109,6 +110,8 @@
     const t = e.target, n = Math.round(+t.value);
     if (t.id === "s-ziel") Model.saveSettings({ ziel: n / 100 });
     if (t.id === "s-neu" && t.value !== "") Model.saveSettings({ neu: Math.max(0, Math.min(200, n || 0)) });
+    if (t.id === "s-erinnern") { $("#s-zeit").disabled = !t.checked; Native.setReminder(t.checked, $("#s-zeit").value || "18:00"); }
+    if (t.id === "s-zeit" && t.value) Native.setReminder(true, t.value);
     if (t.id === "s-tagesziel" && n > 0) Model.saveSettings({ tagesziel: Math.min(1000, n) });
   });
 
@@ -150,19 +153,46 @@
     if (keep && keep.entwurf && Model.deck(keep.entwurf.deck)) Editor.card(keep.entwurf.deck, null, keep.entwurf.n);
     // Um 4 Uhr beginnt ein neuer Lerntag; offene Seite beim Zurückkehren auffrischen
     let day = FSRS.dayKey(Date.now());
+    plan();
+    ready = true;
+    native("geteilt");
     document.addEventListener("visibilitychange", () => {
+      if (document.hidden) plan();
       const k = FSRS.dayKey(Date.now());
       if (!document.hidden && k !== day) { day = k; changed(); }
     });
   }
-  root.App = { render, go };
+
+  // ---- Android-App ----
+  const plan = () => { if (Native && Store.kind) Native.plan(Model.outlook(Date.now(), 60)); };
+  /** Zurück-Taste: Dialog schließen, sonst eine Ebene hoch. false = App verlassen */
+  function back() {
+    const d = UI.openDialogs().pop();
+    if (d) { d.close(); return true; }
+    const r = parse();
+    if (r.view === "heute") return false;
+    go(["lernen", "ueben", "quiz"].includes(r.view) && r.id !== "alle" ? "stapel-" + r.id : "heute");
+    return true;
+  }
+  let ready = false;
+  function native(event, value) {
+    if (event === "geteilt" && Native && ready) { const t = Native.takeShared(); if (t) Editor.receive(t); }
+    if (event === "lesen") UI.toast("Diese Datei konnte nicht gelesen werden.");
+    if (event === "gespeichert") UI.toast(value ? "Datei gespeichert" : "Die Datei konnte nicht gespeichert werden.");
+    if (event === "stimme") UI.toast("Für diese Sprache fehlt eine Stimme. Installier sie in den Android-Einstellungen unter „Sprachausgabe“.");
+    if (event === "erinnerung" && !value) {
+      UI.toast("Android blockiert Benachrichtigungen. Erlaub sie in den App-Einstellungen.");
+      if (parse().view === "mehr") render();
+    }
+  }
+  root.App = { render, go, back, native };
   const hot = root.claude && root.claude.hot;
   if (hot && hot.snapshot) hot.snapshot(() => ({ entwurf: Editor.draft && (Editor.draft.n.front || Editor.draft.n.back) ? Editor.draft : null }));
   if (hot && hot.ready) hot.ready(start);
   else start((hot && hot.data) || {});
 
   // Selbst gehostet: installierbar und offline nutzbar. Im Claude-Artefakt gibt es keinen Service Worker.
-  if (!root.claude && "serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+  if (!root.claude && !Native && "serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
     const l = document.createElement("link");
     l.rel = "manifest";
     l.href = "manifest.webmanifest";

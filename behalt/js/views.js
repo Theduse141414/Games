@@ -167,9 +167,14 @@
   V.mehr = () => {
     const s = Model.settings();
     const where = { wolke: "Deine Karten liegen privat bei diesem Claude-Artefakt und sind auf allen Geräten gleich, auf denen du angemeldet bist.",
-      lokal: "Deine Karten liegen nur in diesem Browser auf diesem Gerät. Speichere ab und zu eine Sicherung.",
+      lokal: `Deine Karten liegen nur ${root.Native ? "auf diesem Handy" : "in diesem Browser auf diesem Gerät"}. Speichere ab und zu eine Sicherung.`,
       fluechtig: "Dieser Browser erlaubt kein Speichern. Beim Schließen gehen deine Karten verloren, speichere vorher eine Sicherung." }[Store.kind];
+    const r = root.Native && root.Native.reminder();
     return `<section class="band schmal"><div class="innen"><h1>Einstellungen</h1></div></section><div class="innen einstellungen">
+      ${r ? `<section><h2>Erinnerung</h2>
+        <div class="schalter"><input type="checkbox" id="s-erinnern" ${r.an ? "checked" : ""}><label for="s-erinnern">Täglich ans Lernen erinnern</label></div>
+        <label for="s-zeit">Uhrzeit<input id="s-zeit" type="time" value="${esc(r.zeit)}" ${r.an ? "" : "disabled"}></label>
+        <p class="klein">Kommt nur, wenn an dem Tag Karten fällig sind.</p></section>` : ""}
       <section><h2>Lernen</h2>
         <label for="s-neu">Neue Karten pro Tag und Stapel<input id="s-neu" type="number" inputmode="numeric" min="0" max="200" value="${s.neu}"></label>
         <label for="s-tagesziel">Tagesziel in Antworten<input id="s-tagesziel" type="number" inputmode="numeric" min="1" max="1000" value="${s.tagesziel}"></label>
@@ -178,8 +183,8 @@
       <section><h2>Sicherung</h2><p>${where}</p>
         <div class="reihe"><button class="knopf still" data-a="sichern">${icon("raus")}Sicherung speichern</button><button class="knopf still" data-a="einspielen">${icon("rein")}Sicherung einspielen</button></div>
         <p class="klein">Bilder sind in der Sicherungsdatei nicht enthalten.</p></section>
-      <section><h2>Tastatur</h2><dl class="tasten"><div><dt>Leertaste</dt><dd>Antwort zeigen, dann „Gut“</dd></div><div><dt>1 bis 4</dt><dd>Nochmal, Schwer, Gut, Einfach</dd></div><div><dt>Z</dt><dd>Letzte Antwort zurücknehmen</dd></div><div><dt>V</dt><dd>Vorlesen</dd></div><div><dt>B</dt><dd>Karte bearbeiten</dd></div></dl>
-        <p class="klein">Auf dem Handy: nach dem Aufdecken nach rechts wischen für „Gut“, nach links für „Nochmal“.</p></section>
+      <section><h2>${r ? "Gesten und Tastatur" : "Tastatur"}</h2><dl class="tasten"><div><dt>Leertaste</dt><dd>Antwort zeigen, dann „Gut“</dd></div><div><dt>1 bis 4</dt><dd>Nochmal, Schwer, Gut, Einfach</dd></div><div><dt>Z</dt><dd>Letzte Antwort zurücknehmen</dd></div><div><dt>V</dt><dd>Vorlesen</dd></div><div><dt>B</dt><dd>Karte bearbeiten</dd></div></dl>
+        <p class="klein">${r ? "Nach" : "Auf dem Handy: nach"} dem Aufdecken nach rechts wischen für „Gut“, nach links für „Nochmal“.</p></section>
       <section><h2>So plant Behalt</h2><p>Nach jeder Antwort schätzt der FSRS-Algorithmus, wie lange du die Karte noch weißt, und legt die nächste Wiederholung kurz vor das Vergessen. Aus Minuten werden so Tage, Wochen und Monate.</p>
         <claude-share></claude-share></section></div>`;
   };

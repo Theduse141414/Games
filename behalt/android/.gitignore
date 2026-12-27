@@ -1,0 +1,10 @@
+.gradle/
+.idea/
+build/
+local.properties
+# Signaturschlüssel gehören nie ins Repo
+schluessel.properties
+*.jks
+*.keystore
+*.apk
+*.aab

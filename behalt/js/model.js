@@ -190,6 +190,19 @@
     }
     return out;
   }
+  /** Ungefähre Kartenzahl für die nächsten Tage, wenn bis dahin nicht gelernt wird (Erinnerung) */
+  function outlook(now, span) {
+    const out = {}, today = FSRS.dayStart(now), fc = forecast(now, span);
+    const fresh = decks().map((d) => ({ limit: d.neu == null ? settings().neu : d.neu,
+      left: notes(d.id).filter((n) => !n.pause).flatMap(cards).filter((c) => c.st.s === FSRS.NEW).length }));
+    const neu = fresh.reduce((a, d) => a + Math.min(d.limit, d.left), 0);
+    let due = 0;
+    for (let i = 0; i < span; i++) {
+      due += fc[i];
+      out[FSRS.dayKey(FSRS.addDays(today, i))] = i ? due + neu : decks().reduce((a, d) => a + count(d, now).alle, 0);
+    }
+    return out;
+  }
   const hard = (n) => cards(n).some((c) => c.st.lapses >= LEECH);
 
   // ---- Sichern und Teilen ----
@@ -226,5 +239,5 @@
 
   root.Model = { COLORS, STAGES, LEECH, settings, saveSettings, decks, deck, saveDeck, newDeck, dropDeck, notes, note, saveNote,
     addNotes, dropNote, cards, state, days, day, streak, pool, count, next, choices, answer, undo, moreNew, reset, stage, stages,
-    forecast, hard, exportDeck, exportAll, importDeck, restore, touch };
+    forecast, outlook, hard, exportDeck, exportAll, importDeck, restore, touch };
 })(typeof self !== "undefined" ? self : globalThis);

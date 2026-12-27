@@ -22,8 +22,21 @@ Karten liegen im Browser (IndexedDB). Als Claude-Artefakt veröffentlicht, liege
 dessen Datenbank und sind auf allen Geräten gleich; dort schreibt Claude auch direkt Karten.
 In der Sicherungsdatei fehlen Bilder. Anki-Pakete (`.apkg`) kann die App nicht lesen.
 
+### Android-App
+
+Im Ordner `behalt/android/`. Sie zeigt dieselben Dateien wie die Web-App und ergänzt, was Android
+dafür braucht: tägliche Erinnerung, Vorlesen, Zurück-Taste, Teilen von und zu anderen Apps,
+Sicherung über die Dateiauswahl. Ab Android 8, ohne Internetberechtigung.
+
+- **Bauen:** `behalt/android` in Android Studio öffnen oder dort `./gradlew assembleRelease`
+  ausführen (JDK 17+ und Android-SDK 36 nötig). Ergebnis: `app/build/outputs/apk/release/`.
+- **Signieren:** `schluessel.properties` mit `datei`, `alias` und `passwort` neben `settings.gradle.kts`
+  legen. Beide Dateien stehen in `.gitignore`. Updates lassen sich nur mit demselben Schlüssel
+  über die alte Version installieren.
+- **Neue Version:** `versionCode` in `app/build.gradle.kts` erhöhen.
+
 **Aufbau:** `js/fsrs.js` Zeitplan, `js/cards.js` Karten und Import, `js/model.js` Stapel und Auswahl,
-`js/store.js` Speicher, `js/ai.js` KI, der Rest ist Oberfläche. **Tests:** `node behalt/tests/run.js`
+`js/store.js` Speicher, `js/ai.js` KI, `js/native.js` Brücke zur Android-App, der Rest ist Oberfläche. **Tests:** `node behalt/tests/run.js`
 
 ## Pong
 

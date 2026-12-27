@@ -242,6 +242,16 @@
       root.App.go("stapel-" + r.deck.id);
     }
   }
+  /** Von einer anderen App geteilt: Behalt-Datei, Kartenliste oder einfach ein Stück Text */
+  async function receive(text) {
+    const j = json(text);
+    if (j && j.art !== "sicherung") {
+      const n = Array.isArray(j.karten) ? j.karten.length : 0;
+      if (!(await UI.ask("Geteilten Stapel übernehmen?", `„${(j.stapel && j.stapel.name) || "Stapel"}“ mit ${plural(n, "Karte", "Karten")}`, "Übernehmen"))) return;
+    }
+    if (j) return shared(j);
+    Cards.parseImport(text).notes.length ? importer("", text) : card(null, null, { front: text.trim().slice(0, 4000) });
+  }
   async function restoreFile() {
     const f = await UI.pick(".json,application/json");
     if (!f) return;
@@ -259,9 +269,9 @@
       <div class="zwei"><label class="feld" for="aart">Kartenart<select id="aart">${options([["basic", "Frage und Antwort"], ["both", "Vokabeln (beidseitig)"], ["cloze", "Lückentext"]], "basic")}</select></label>
         <label class="feld" for="azahl">Anzahl<select id="azahl">${options([["5", "5"], ["10", "10"], ["20", "20"], ["30", "30"]], "10")}</select></label></div>
       <label class="feld" for="aziel">In welchen Stapel?<select id="aziel"><option value="">Neuer Stapel</option>${deckOptions(deckId)}</select></label>
-      ${AI.ready ? "" : `<p class="klein">Diese Seite hat keinen direkten Zugang zu einer KI. Kopier den fertigen Auftrag in einen Chatbot deiner Wahl und füg die Antwort danach im Import ein.</p>`}
+      ${AI.ready ? "" : `<p class="klein">Hier gibt es keinen direkten Zugang zu einer KI. ${root.Native ? "Schick den fertigen Auftrag an eine Chatbot-App deiner Wahl. Die Antwort teilst du von dort mit Behalt oder fügst sie im Import ein." : "Kopier den fertigen Auftrag in einen Chatbot deiner Wahl und füg die Antwort danach im Import ein."}</p>`}
       <div id="aliste"></div></form>
-      <footer class="dfuss"><span class="klein" id="astand"></span><button type="submit" form="aform" class="knopf gross" id="alos">${AI.ready ? "Karten vorschlagen" : "Auftrag kopieren"}</button></footer>`, () => ctl && ctl.abort());
+      <footer class="dfuss"><span class="klein" id="astand"></span><button type="submit" form="aform" class="knopf gross" id="alos">${AI.ready ? "Karten vorschlagen" : root.Native ? "Auftrag senden" : "Auftrag kopieren"}</button></footer>`, () => ctl && ctl.abort());
     const go = $("#alos", d), say = (t) => { $("#astand", d).textContent = t; };
     if (AI.photos) $("#afoto", d).onclick = async () => {
       const f = await UI.pick("image/*");
@@ -286,6 +296,7 @@
       }
       const o = { topic, text: $("#atext", d).value.trim(), count: +$("#azahl", d).value, type: $("#aart", d).value, photo };
       if (!o.topic && !o.text && !o.photo) return UI.toast("Gib ein Thema oder einen Text an.");
+      if (!AI.ready && root.Native) { d.close(); importer($("#aziel", d).value); return root.Native.shareText(AI.prompt(o)); }
       if (!AI.ready) { await UI.copy(AI.prompt(o), "Auftrag kopiert. Füg die Antwort hier ein."); if (navigator.clipboard) { d.close(); importer($("#aziel", d).value); } return; }
       ctl = new AbortController();
       go.textContent = "Abbrechen";
@@ -302,5 +313,5 @@
     $("#athema", d).focus();
   }
 
-  root.Editor = { card, deck, importer, ai, restoreFile, get draft() { return draft; } };
+  root.Editor = { card, deck, importer, ai, receive, restoreFile, get draft() { return draft; } };
 })(self);

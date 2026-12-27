@@ -105,10 +105,11 @@
   const LANGS = [["", "Nicht vorlesen"], ["de-DE", "Deutsch"], ["en-GB", "Englisch (GB)"], ["en-US", "Englisch (US)"], ["es-ES", "Spanisch"], ["fr-FR", "Französisch"],
     ["it-IT", "Italienisch"], ["pt-PT", "Portugiesisch"], ["nl-NL", "Niederländisch"], ["pl-PL", "Polnisch"], ["tr-TR", "Türkisch"], ["ru-RU", "Russisch"],
     ["uk-UA", "Ukrainisch"], ["sv-SE", "Schwedisch"], ["el-GR", "Griechisch"], ["ar-SA", "Arabisch"], ["ja-JP", "Japanisch"], ["ko-KR", "Koreanisch"], ["zh-CN", "Chinesisch"]];
-  const synth = root.speechSynthesis;
-  const canSpeak = !!synth && "SpeechSynthesisUtterance" in root;
+  const Native = root.Native, synth = root.speechSynthesis;
+  const canSpeak = !!Native || (!!synth && "SpeechSynthesisUtterance" in root);
   function speak(text, lang) {
     if (!canSpeak || !lang || !text) return;
+    if (Native) return Native.speak(text, lang);
     synth.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = lang;
@@ -117,7 +118,7 @@
     u.voice = v.find((x) => x.lang.replace("_", "-") === lang) || v[0] || null;
     synth.speak(u);
   }
-  const hush = () => canSpeak && synth.cancel();
+  const hush = () => { if (Native) Native.hush(); else if (canSpeak) synth.cancel(); };
 
   // ---- Bilder: verkleinern und nachladen ----
   async function shrink(file, max) {
@@ -149,6 +150,7 @@
 
   // ---- Dateien und Zwischenablage ----
   async function save(filename, text) {
+    if (Native) return Native.save(filename, text);   // Android fragt nach dem Ort und meldet das Ergebnis
     if (root.claude && root.claude.use) {
       const dl = await root.claude.use("downloads").catch(() => null);
       if (!dl) return copy(text, "Herunterladen geht hier nicht. Der Inhalt liegt jetzt in der Zwischenablage.");
@@ -163,6 +165,7 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }
   async function copy(text, done) {
+    if (Native) { Native.copy(text); toast(done || "Kopiert"); return; }
     try { await navigator.clipboard.writeText(text); toast(done || "Kopiert"); }
     catch {
       const d = dialog("", head("Zum Kopieren") + `<div class="dinhalt"><textarea rows="10" readonly aria-label="Text zum Kopieren"></textarea></div>`);
