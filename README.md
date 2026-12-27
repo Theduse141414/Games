@@ -1,5 +1,30 @@
 # Games
 
+## Behalt – Karteikarten
+
+Karteikarten-App zum Auswendiglernen nach dem Vorbild von Noji (früher AnkiPro), im Ordner
+`behalt/`. Ohne Abhängigkeiten und ohne Build-Schritt, für Handy und Computer, hell und dunkel.
+
+**Starten:** `behalt/index.html` im Browser öffnen. Über einen Webserver (z. B. GitHub Pages)
+lässt sie sich auf dem Startbildschirm installieren und läuft offline.
+
+- **Zeitplan mit FSRS-6:** Jede Karte kommt wieder, kurz bevor du sie vergisst. Vier Antworten
+  (Nochmal, Schwer, Gut, Einfach), die Behaltensquote ist einstellbar, die letzte Antwort lässt
+  sich zurücknehmen.
+- **Vier Kartenarten:** normal, beidseitig, Lückentext (`{{c1::Wort}}`), Bild mit abgedeckten Stellen.
+- **Lernen:** aufdecken oder eintippen (mit Tippfehler-Erkennung), dazu Quiz und freies Üben.
+  Vorlesen in 18 Sprachen, Wischen, Tastenkürzel.
+- **Karten bekommen:** 11 fertige Stapel, Import aus Quizlet, Anki (Textexport), Excel und CSV,
+  Karten von einer KI, Stapel teilen als Datei oder Text.
+- **Statistik:** Lerntage, Serie, Behaltensquote, Vorschau auf 14 Tage.
+
+Karten liegen im Browser (IndexedDB). Als Claude-Artefakt veröffentlicht, liegen sie privat in
+dessen Datenbank und sind auf allen Geräten gleich; dort schreibt Claude auch direkt Karten.
+In der Sicherungsdatei fehlen Bilder. Anki-Pakete (`.apkg`) kann die App nicht lesen.
+
+**Aufbau:** `js/fsrs.js` Zeitplan, `js/cards.js` Karten und Import, `js/model.js` Stapel und Auswahl,
+`js/store.js` Speicher, `js/ai.js` KI, der Rest ist Oberfläche. **Tests:** `node behalt/tests/run.js`
+
 ## Pong
 
 Ein klassisches Pong-Spiel im Browser – eine einzelne HTML-Datei, keine Abhängigkeiten.

@@ -1,0 +1,16 @@
+{
+  "name": "Behalt Karteikarten",
+  "short_name": "Behalt",
+  "description": "Karteikarten lernen mit Spaced Repetition",
+  "lang": "de",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ff9ebb",
+  "theme_color": "#ff9ebb",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}
