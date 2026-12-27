@@ -179,7 +179,7 @@
         <label for="s-neu">Neue Karten pro Tag und Stapel<input id="s-neu" type="number" inputmode="numeric" min="0" max="200" value="${s.neu}"></label>
         <label for="s-tagesziel">Tagesziel in Antworten<input id="s-tagesziel" type="number" inputmode="numeric" min="1" max="1000" value="${s.tagesziel}"></label>
         <label for="s-ziel" class="hoch"><span>So viel willst du behalten: <b id="zielwert">${Math.round(s.ziel * 100)} %</b></span><input id="s-ziel" type="range" min="80" max="95" value="${Math.round(s.ziel * 100)}">
-          <small>Höher heißt: du vergisst weniger, wiederholst aber öfter. 90 % passt für die meisten.</small></label></section>
+          <small>Höher heißt: du vergisst weniger, wiederholst aber öfter. 90 % passt für die meisten.</small></label></section>
       <section><h2>Sicherung</h2><p>${where}</p>
         <div class="reihe"><button class="knopf still" data-a="sichern">${icon("raus")}Sicherung speichern</button><button class="knopf still" data-a="einspielen">${icon("rein")}Sicherung einspielen</button></div>
         <p class="klein">Bilder sind in der Sicherungsdatei nicht enthalten.</p></section>

@@ -321,6 +321,7 @@ summary { cursor: pointer; font-weight: 600; min-height: 44px; display: list-ite
 .einstellungen { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 36px 56px; padding-block: 32px 48px; }
 .einstellungen section { display: grid; gap: 14px; align-content: start; }
 .einstellungen label:not(.hoch) { display: grid; grid-template-columns: 1fr 104px; gap: 16px; align-items: center; }
+.einstellungen label[for="s-zeit"]:not(.hoch) { grid-template-columns: 1fr 140px; }   /* Platz für „12:30 PM“ */
 .einstellungen label small { display: block; font-size: 14px; color: var(--leise); }
 .tasten { margin: 0; } .tasten div { display: grid; grid-template-columns: 110px 1fr; padding: 8px 0; border-bottom: 1px solid var(--linie); }
 .tasten dt { font-weight: 600; } .tasten dd { margin: 0; }

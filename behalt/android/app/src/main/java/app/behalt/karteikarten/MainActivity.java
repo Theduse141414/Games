@@ -15,6 +15,7 @@ import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.speech.tts.TextToSpeech;
 import android.view.View;
 import android.view.Window;
@@ -63,6 +64,7 @@ public class MainActivity extends Activity {
     private TextToSpeech tts;
     private boolean ttsReady;
     private int top, bottom;
+    private long lastCrash;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -129,7 +131,7 @@ public class MainActivity extends Activity {
 
     private void sendInsets() {
         float d = getResources().getDisplayMetrics().density;
-        js(String.format(Locale.ROOT, "{const s=document.documentElement.style;s.setProperty('--oben','%.1fpx');s.setProperty('--unten','%.1fpx')}", top / d, bottom / d));
+        js(String.format(Locale.ROOT, "{const s=(document.documentElement||{}).style;if(s){s.setProperty('--oben','%.1fpx');s.setProperty('--unten','%.1fpx')}}", top / d, bottom / d));
     }
 
     // ---------- WebView ----------
@@ -191,9 +193,14 @@ public class MainActivity extends Activity {
 
         @Override
         public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
-            // Android hat die Seite aus Speichermangel beendet: neu aufbauen statt abstürzen
+            // Meist aus Speichermangel: neu aufbauen statt abstürzen. Passiert es sofort wieder, aufhören.
+            long now = SystemClock.elapsedRealtime();
+            boolean again = lastCrash > 0 && now - lastCrash < 30000;
+            lastCrash = now;
             root.removeView(web);
             web.destroy();
+            web = null;
+            if (again) { finish(); return true; }
             createWeb();
             web.loadUrl(START);
             return true;
@@ -231,6 +238,7 @@ public class MainActivity extends Activity {
     // ---------- Zurück ----------
 
     private void back() {
+        if (web == null) { finish(); return; }
         web.evaluateJavascript("!!(self.App&&App.back&&App.back())", r -> { if (!"true".equals(r)) moveTaskToBack(true); });
     }
 
@@ -324,29 +332,31 @@ public class MainActivity extends Activity {
     @Override
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
-        web.saveState(out);
+        if (web != null) web.saveState(out);
     }
 
     @Override
     protected void onPause() {
         if (tts != null) tts.stop();
-        web.onPause();
+        if (web != null) web.onPause();
         super.onPause();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        web.onResume();
+        if (web != null) web.onResume();
         Reminder.clear(this);
     }
 
     @Override
     protected void onDestroy() {
         if (tts != null) tts.shutdown();
-        root.removeView(web);
-        web.destroy();
-        web = null;
+        if (web != null) {
+            root.removeView(web);
+            web.destroy();
+            web = null;
+        }
         super.onDestroy();
     }
 
